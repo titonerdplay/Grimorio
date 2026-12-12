@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#12131a"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Caderno</title>
+<link rel="stylesheet" href="app/estilo.css"></head><body data-t="escuro">
+<form autocomplete="off" style="display:none"></form>
+<div id="splash"><div id="sp"></div></div>
+<div id="nav" class="g"></div>
+<div id="tools"><button id="btn-trash" title="Lixeira">🗑️</button><button id="btn-set" title="Ajustes">⚙️</button></div>
+<div id="main"></div>
+<script>const TK="__TK__";</script>
+<script src="app/00_abertura.js"></script>
+<script src="app/01_base.js"></script>
+<script src="app/02_galeria_e_notas.js"></script>
+<script src="app/03_editores_e_visualizador.js"></script>
+<script src="app/04_mapa_mental.js"></script>
+<script src="app/05_dividas_alturas_calculadora.js"></script>
+<script src="app/06_rpg_extras_lixeira.js"></script>
+<script src="app/08_alarmes_e_sons.js"></script>
+<script src="app/09_interface_extra.js"></script>
+<script src="app/07_ajustes_e_inicio.js"></script><script>
+/* carrega sozinho qualquer .js dentro de app/modulos/ e só então inicia o programa */
+(async()=>{let l=[];try{l=await(await fetch('app/_modulos.json')).json()}catch(e){}
+for(const f of l){await new Promise(r=>{const s=document.createElement('script');s.src='app/'+f;s.onload=s.onerror=r;document.body.append(s)})}
+window.__start&&window.__start()})();
+</script>
+</body></html>

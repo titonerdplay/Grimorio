@@ -1,0 +1,26 @@
+// ===== EXEMPLO: como criar uma aba nova sem mexer em nenhum outro arquivo =====
+// 1) Copie este arquivo para  app/modulos/minha_aba.js   (tirando o ".txt" do fim).
+// 2) Reinicie o programa. A aba aparece sozinha no menu (e em Ajustes > Abas visíveis).
+// Tudo que estiver em app/modulos/*.js é carregado automaticamente, em ordem alfabética.
+
+(function () {
+    // Seus dados ficam em D.<alguma-coisa>; D é salvo sozinho quando você chama save().
+    const dados = () => (D.minhaAba = D.minhaAba || { notas: [] });
+
+    function vMinhaAba(m) {            // m = a área da tela onde sua aba é desenhada
+        const d = dados();
+        m.innerHTML = `<h2>Minha aba</h2>
+          <div class=row><input id=ma_t placeholder="Escreva algo…" class=grow><button class=p id=ma_add>Adicionar</button></div>
+          <div id=ma_l></div>`;
+        const lista = () => {
+            $('#ma_l').innerHTML = d.notas.map((n, i) =>
+                `<div class="g li" style="margin:6px 0">${E(n)}<button data-x=${i}>✕</button></div>`).join('') || '<p class=mu>Vazio.</p>';
+            $$('[data-x]').forEach(b => b.onclick = () => { d.notas.splice(+b.dataset.x, 1); save(); lista(); });
+        };
+        $('#ma_add').onclick = () => { const v = $('#ma_t').value.trim(); if (v) { d.notas.push(v); save(); lista(); toast('Adicionado!'); } };
+        lista();
+    }
+
+    // registrarAba(id, "rótulo do menu", função que desenha)
+    registrarAba('MinhaAba', '⭐ Minha aba', vMinhaAba);
+})();

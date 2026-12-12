@@ -1,0 +1,46 @@
+MEU CADERNO - versão 18
+=======================
+INSTALAR: feche o programa (bandeja > Sair), extraia este .zip POR CIMA da pasta do
+programa e abra o MeuCaderno.bat. A pasta "dados" não vem no zip. Rodapé do menu = v18.
+Explicação de cada arquivo e de como criar abas novas: COMO_FUNCIONA.txt
+
+NOVO NA v18
+ [x] Estabilidade: janela não trava mais ao abrir com o Windows (esconde só depois de carregar);
+     "Sair" na bandeja fecha sempre; posição/tamanho da janela são lembrados
+ [x] Ícone da barra de tarefas: janela encontrada pelo processo e ícone aplicado sem travar
+ [x] Início com o Windows: escolher "só bandeja" ou "abrir a janela"
+ [x] Abertura: tocar só ao iniciar OU sempre que a janela abrir da bandeja
+ [x] Avisa os alarmes que passaram com o programa fechado
+ [x] Boas-vindas na primeira vez (sugere o nome do Windows; dá para pular)
+ [x] Barra de progresso ao enviar arquivos
+ [x] Seletor de cor com barras e cores prontas (sem digitar código)
+ [x] 9 temas novos (Frutiger Aero, Windows XP, Cyber, Oceano, Pôr do sol, Mono, Sakura,
+     Drácula, Retrô 95) + salvar "Meus temas"
+ [x] Wallpaper: pegar da galeria; contraste automático (claro/escuro)
+ [x] Picture-in-Picture próprio (janelinha do tamanho exato, sempre por cima, opacidade,
+     clique fantasma, roda do mouse muda o tamanho)  [precisa testar no Windows]
+ [x] Ferramentas (aba): compressor de vídeo e ampliador (imagem/GIF/vídeo, com transparência)
+     — baixa ffmpeg/waifu2x com um clique
+ [x] Lore (aba): arquivos com banner (foto/GIF/vídeo), seções, imagens, categorias e conexões
+ [x] Galeria: tag em vários itens com lista de tags, prévia de vídeo ao passar o mouse,
+     informações (inclui duração de GIF/WebP), link de origem, botão direito no vazio com mais opções
+ [x] Flash: botão "usar este quadro como capa"
+ [x] Alarmes: levantar/olhos/alongar corrigidos, refeições e remédios com horários livres,
+     vários remédios, remover/editar cada grupo
+ [x] A pasta da área secundária agora tem nome neutro (_b) e o ícone dela também é criptografado
+ [x] Módulos: qualquer .js em app/modulos/ vira aba sozinho
+
+FICOU PARA A PRÓXIMA (pedidos ainda não feitos)
+ [ ] Senha também na área 1          [ ] Atalhos: redesenho completo e ícones animados
+ [ ] Mapa: escala/zoom das coisas    [ ] Alturas: recorte horizontal e escala geral
+ [ ] Abertura: vários textos, animações (tremelique 2D, estilo CapCut), presets com layout
+ [ ] Exportar/importar (alturas etc.)  [ ] Criador de GIF/vídeo a partir de desenho
+ [ ] Barra de título integrada ao layout  [ ] Layout ajustável por divisórias
+ [ ] Pasta como álbum selecionável      [ ] Categoria própria por tipo de arquivo
+ [ ] Player de vídeo melhor / histórico da abertura com miniatura
+ [ ] Organização final da pasta "dados" (parte já feita)
+ [ ] Detecção/rótulo "vincular personagens" nos demais tipos
+
+NÃO TESTADO NO WINDOWS (sem como testar aqui): bandeja, janelinha de alarme, PiP,
+ ícone da barra de tarefas, tela cheia, Flash/Ruffle, download do ffmpeg/waifu2x.
+ Se algo falhar, mande dados\log.txt (agora ele também registra travamentos).

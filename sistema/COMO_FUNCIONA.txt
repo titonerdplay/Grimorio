@@ -1,0 +1,100 @@
+==============================================================================
+ MEU CADERNO — COMO CADA ARQUIVO FUNCIONA
+==============================================================================
+
+VISÃO GERAL
+  O programa tem duas partes:
+   1) NÚCLEO (Python)  = caderno_nucleo.pyw  → cria a janela, a bandeja, guarda os
+      arquivos em disco, criptografa, toca alarmes em janelinha, abre o PiP, roda o
+      compressor/ampliador.
+   2) INTERFACE (HTML/JS) = index.html + pasta app/ → tudo que você vê.
+  Eles conversam por pedidos internos "api/…" (o núcleo roda um servidor local).
+
+PASTA DO PROGRAMA
+  MeuCaderno.bat        Iniciador. Instala Python/pacotes se faltar e abre o núcleo.
+  caderno_nucleo.pyw    Núcleo. (Não precisa clicar nele: use o .bat ou o atalho.)
+  index.html            Casca: só carrega os arquivos de app/ na ordem certa.
+  COMO_FUNCIONA.txt     Este arquivo.
+  LEIAME.txt            Lista do que entrou em cada versão / o que falta.
+  app/                  Interface (veja abaixo).
+  dados/                SEUS DADOS (nunca vai no zip de atualização):
+     dados.json           tudo que você escreve (notas, mapa, alarmes…)
+     midia/               fotos, vídeos, sons, thumbs enviados ("portátil")
+     splash/              mídia da tela de abertura
+     _b/                  dados da área secundária (criptografados se tiver senha)
+     ferramentas/         ffmpeg/waifu2x baixados pelo próprio programa
+     ruffle/              emulador de Flash baixado pelo programa
+     janela.json          última posição/tamanho da janela
+     log.txt              erros do núcleo (mande este arquivo se algo falhar)
+
+PASTA app/ — ORDEM DE CARREGAMENTO (a ordem importa!)
+  estilo.css                   Visual (cores dos temas, vidro fosco, grades…).
+  00_abertura.js               Tela de abertura (roda ANTES do resto), wallpaper, Flash,
+                               registrarAba() para módulos.
+  01_base.js                   Coração: variáveis globais, menu lateral, troca de abas,
+                               salvar, janelas (modal), upload com barra, miniaturas.
+  02_galeria_e_notas.js        Aba Galeria (pastas, favoritos, seleção) e Notas.
+  03_editores_e_visualizador.js  Editores de itens + visualizador de fotos/vídeos/Flash.
+  04_mapa_mental.js            Aba Mapa.
+  05_dividas_alturas_calculadora.js  Dívidas, Alturas, Calculadora.
+  06_rpg_extras_lixeira.js     RPG, Extras (roleta, timer…), Lixeira.
+  08_alarmes_e_sons.js         Alarmes, hidratação e Sons (e o motor que dispara avisos).
+  09_interface_extra.js        Seletor de cor, boas-vindas, alarmes perdidos, PiP,
+                               informações do arquivo, avisos (toast).
+  07_ajustes_e_inicio.js       Aba Ajustes. É SEMPRE O ÚLTIMO (ele libera o início).
+  modulos/*.js                 ABAS EXTRAS (carregam sozinhas). Hoje: lore.js e
+                               ferramentas.js.
+
+COMO EDITAR UMA FUNÇÃO QUE JÁ EXISTE
+  1. Ache o arquivo pela lista acima (ex.: algo da galeria → 02_galeria_e_notas.js).
+  2. Cada aba é uma função "vNome(m)" (vGal, vNotas, vMapa, vAlarmes…). Procure por ela.
+  3. Troque só aquele arquivo, feche o programa de vez (bandeja > Sair) e abra de novo.
+     Dica: no programa, o canto do menu mostra a versão (v18) — se não mudou, o arquivo
+     antigo ainda está na pasta.
+
+COMO CRIAR UMA FUNÇÃO/ABA NOVA SEM MEXER EM NADA
+  Copie app/modulos/EXEMPLO_NOVA_ABA.js.txt para app/modulos/nome.js (sem ".txt").
+  Ele já mostra: guardar dados em D, desenhar a tela, salvar e registrar a aba.
+
+FERRAMENTAS PRONTAS (use dentro de qualquer arquivo .js)
+  $('#id')  $$('.classe')     buscar elementos (a segunda devolve lista)
+  E(texto)                    deixa um texto seguro para colocar em HTML
+  uid()                       cria um identificador único
+  D                           TODOS os seus dados (D.items, D.cfg, D.alarmes, D.lore…)
+  save()                      grava D no disco (chame depois de mudar algo)
+  go('Aba')                   abre uma aba          renderTab()  redesenha a atual
+  modal(html)                 janela flutuante; devolve m com m.close()
+  ask('Pergunta','padrão')    caixa de texto (use com await)
+  askConfirm('Pergunta')      Sim/Não (await)      askFile('file','Título') escolher caminho no PC
+  ctxMenu(x,y,[{label,fn}])   menu de botão direito
+  toast('mensagem')           aviso rápido embaixo
+  up(arquivo)                 envia arquivo p/ dentro do programa (com barra); devolve o nome
+  KIND('nome.ext')            tipo do arquivo: img, video, audio, text, kra, pdf, flash, file
+  thumb(item)  srcOf(arquivo) miniatura / endereço de um arquivo
+  escolherDaGaleria(cb,[tipos])  janela para escolher algo da galeria
+  registrarAba(id,rótulo,fn)  cria aba nova (módulos)
+  fireAlarm({id,titulo,texto,...}) dispara um alarme    playTone('sino') toca um som
+  abrirPip(item)              Picture-in-Picture       abrirLink(url) abre no navegador
+  Dica: depois de `D.algo=...` sempre chame save().
+
+COMO OS DADOS SÃO GUARDADOS
+  D.cfg        configurações (tema, nome, abertura, wallpaper, PiP…)
+  D.items      itens (foto/nota/lista/lembrete/atalho): {id,t,title,text,tags,files,...}
+  D.alarmes    despertadores e grupos (água, remédios…)   D.sons  biblioteca de sons
+  D.pastas     pastas da galeria     D.maps  mapas mentais     D.alts  grupos de alturas
+  D.lore       categorias e arquivos de lore               D.trash lixeira
+  Todos os arquivos enviados ficam em dados/midia (nomes sem extensão real na
+  área protegida por senha).
+
+NÚCLEO (caderno_nucleo.pyw) — ROTAS PRINCIPAIS
+  /api/data        ler/gravar dados.json       /api/up   enviar arquivo
+  /api/area        trocar de área (senha)      /api/pip  abrir Picture-in-Picture
+  /api/popup       janelinha de alarme         /api/tool/* compressor/ampliador
+  /api/usuario     nome do usuário/PC          /api/openurl abrir link no navegador
+  Para criar uma rota nova: procure "def do_GET" / "def do_POST" e copie um "if".
+
+SEGURANÇA (resumo)
+  Toda gravação/abertura exige uma chave que só a janela do programa conhece.
+  A área secundária com senha: arquivos criptografados (SHAKE-256 por blocos),
+  chave derivada da senha (PBKDF2). A senha fica também guardada em BINÁRIO num arquivo,
+  como você pediu (isso permite recuperar, mas enfraquece a proteção).
