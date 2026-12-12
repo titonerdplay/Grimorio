@@ -1,0 +1,96 @@
+name: Publicar versão
+
+# Dois jeitos de disparar:
+#  1) No site do GitHub: aba Actions > "Publicar versão" > Run workflow > digite o número (ex.: 19)
+#  2) Criando uma tag v19 (GitHub Desktop: History > botão direito no commit > Create Tag)
+#
+# Cada versão publica DOIS zips na Release:
+#  - MeuCaderno-v19.zip              só os arquivos do programa (é o que o botão "Atualizar" baixa; pequeno)
+#  - MeuCaderno-Instalacao-v19.zip   pasta completa: MeuCaderno.exe + sistema/ (para quem ainda não tem o programa; não precisa de Python)
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Número da versão (ex.: 19)"
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      ver: ${{ steps.v.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descobrir a versão
+        id: v
+        env:
+          INPUT_VERSAO: ${{ github.event.inputs.versao }}
+        run: |
+          RAW="${INPUT_VERSAO:-$GITHUB_REF_NAME}"
+          VER="${RAW#v}"
+          if ! echo "$VER" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then echo "Versão inválida: $RAW"; exit 1; fi
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Notas a partir do CHANGELOG.md
+        run: python3 .github/scripts/notas.py "${{ steps.v.outputs.ver }}" > notas.md
+
+      - name: Montar o zip de atualização (conteúdo da pasta sistema/, sem arquivos de desenvolvimento)
+        run: |
+          mkdir build
+          rsync -a --exclude='__pycache__' --exclude='ESTRUTURA.txt' --exclude='/dados' --exclude='*.lnk' --exclude='*.zip' ./sistema/ build/
+          echo "${{ steps.v.outputs.ver }}" > build/VERSAO.txt
+          cd build && zip -r "../MeuCaderno-v${{ steps.v.outputs.ver }}.zip" .
+
+      - name: Criar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.v.outputs.ver }}"
+          if [ -s notas.md ]; then NOTAS="--notes-file notas.md"; else NOTAS="--generate-notes"; fi
+          gh release create "$TAG" "MeuCaderno-v${{ steps.v.outputs.ver }}.zip" \
+            --title "Meu Caderno v${{ steps.v.outputs.ver }}" $NOTAS --target "$GITHUB_SHA"
+
+  exe:
+    # Se este trabalho falhar, a Release de atualização já foi publicada acima; só falta o zip com o .exe.
+    needs: release
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências do programa
+        run: python -m pip install --upgrade pip pyinstaller pywebview pystray pillow
+
+      - name: Compilar o MeuCaderno.exe (launcher)
+        shell: pwsh
+        run: |
+          $hi = python .github/scripts/hidden_imports.py | Where-Object { $_ -and -not $_.StartsWith("#") } | ForEach-Object { "--hidden-import=$_" }
+          pyinstaller --noconfirm --clean --onedir --noconsole --name MeuCaderno --contents-directory sistema `
+            --collect-all webview --collect-all pythonnet --collect-all clr_loader --collect-all pystray `
+            --collect-submodules PIL --hidden-import=clr $hi .github/launcher.py
+          if (-not (Test-Path dist/MeuCaderno/MeuCaderno.exe)) { throw "MeuCaderno.exe não foi gerado" }
+
+      - name: Montar o zip de instalação
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ needs.release.outputs.ver }}
+        run: |
+          gh release download "v$env:VER" --pattern "MeuCaderno-v$env:VER.zip" --dir .
+          # formato final: MeuCaderno.exe + sistema/ (oculta, com o programa e o runtime) ; a pasta dados/ nasce no primeiro uso
+          New-Item -ItemType Directory -Force pacote | Out-Null
+          Copy-Item dist/MeuCaderno/* pacote -Recurse -Force
+          Expand-Archive "MeuCaderno-v$env:VER.zip" -DestinationPath pacote/sistema -Force
+          "Abra o MeuCaderno.exe. Nao precisa instalar Python. Se o Windows avisar sobre app desconhecido, clique em Mais informacoes > Executar assim mesmo.`r`nJa usava o programa? Copie a sua pasta dados para ca (ao lado do MeuCaderno.exe)." | Set-Content pacote/LEIA-ME.txt -Encoding UTF8
+          Compress-Archive -Path pacote/* -DestinationPath "MeuCaderno-Instalacao-v$env:VER.zip" -Force
+          gh release upload "v$env:VER" "MeuCaderno-Instalacao-v$env:VER.zip" --clobber
